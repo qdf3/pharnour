@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacie Nour</title>
+</head>
+<body>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+#pharm-app{font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;background:#f0fdf9;min-height:100vh;color:#134e4a}
+.ph{background:linear-gradient(135deg,#0d5f58,#0f766e 60%,#14b8a6);color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(15,118,110,.3)}
+.pl{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+.pn{display:flex;gap:4px}
+.pn button{background:rgba(255,255,255,.15);border:none;color:#fff;padding:7px 13px;border-radius:7px;cursor:pointer;font-size:13px;font-family:inherit;transition:.2s}
+.pn button:hover,.pn button.on{background:rgba(255,255,255,.3);font-weight:600}
+.ph-r{display:flex;align-items:center;gap:8px}
+#p-clk{font-size:12px;opacity:.8}
+#p-gsbtn{padding:6px 12px;border-radius:18px;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;background:rgba(255,255,255,.15);color:#fff;transition:.2s}
+#p-gsbtn.on{background:rgba(34,197,94,.25);color:#d1fae5}
+.pm{max-width:1200px;margin:0 auto;padding:20px 16px}
+.pg{display:none}.pg.on{display:block}
+/* Connect */
+.conn{max-width:560px;margin:40px auto;background:#fff;border-radius:20px;padding:36px;box-shadow:0 4px 24px rgba(15,118,110,.1);border:1px solid #ccfbf1;text-align:center}
+.conn-ico{font-size:48px;margin-bottom:12px}
+.conn h2{font-size:20px;color:#0d5f58;margin-bottom:8px}
+.conn p{color:#6b7280;font-size:14px;line-height:1.6;margin-bottom:20px}
+.steps{background:#f0fdf9;border-radius:12px;padding:14px 18px;text-align:right;margin-bottom:18px}
+.steps li{font-size:13px;color:#374151;line-height:2;list-style:none;display:flex;align-items:flex-start;gap:8px}
+.steps li::before{content:attr(data-n);background:#0f766e;color:#fff;border-radius:5px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:2px;flex-shrink:0}
+code{background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:3px;font-size:11px}
+/* Stats */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sc{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 12px rgba(15,118,110,.08);border:1px solid #ccfbf1;display:flex;align-items:center;gap:12px}
+.si{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sc.g .si{background:#dcfce7}.sc.b .si{background:#dbeafe}.sc.y .si{background:#fef9c3}.sc.r .si{background:#fee2e2}
+.sv{font-size:22px;font-weight:800}.sl{font-size:12px;color:#6b7280;margin-top:1px}
+.sba{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;margin-top:4px;display:inline-block}
+.sbg{background:#dcfce7;color:#166534}.sbr{background:#fee2e2;color:#991b1b}.sby{background:#fef9c3;color:#92400e}
+/* Card */
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(15,118,110,.08);border:1px solid #ccfbf1;overflow:hidden;margin-bottom:18px}
+.ch{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ccfbf1;background:linear-gradient(90deg,#f0fdf9,#fff)}
+.ct{font-size:14px;font-weight:700;color:#0d5f58}
+.sb2{display:flex;gap:8px;align-items:center}
+.sb2 input{padding:7px 11px;border:1.5px solid #ccfbf1;border-radius:8px;font-size:13px;font-family:inherit;background:#f8fffe;outline:none;width:180px}
+button.btn{padding:7px 14px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:5px}
+.bk{background:#1a1a1a;color:#fff}.bk:hover{background:#333}
+.bd{background:#fee2e2;color:#991b1b}
+.bg3{background:#f3f4f6;color:#374151}
+.bs{padding:5px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse}
+thead{background:#f0fdf9}
+th{padding:11px 14px;text-align:right;font-size:12px;font-weight:700;color:#0d5f58;white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-top:1px solid #f1f5f9;vertical-align:middle}
+tr:hover td{background:#f8fffe}
+.ed{color:#ef4444;font-weight:700}.ew{color:#f59e0b;font-weight:600}.eo{color:#22c55e}
+.kl{color:#ef4444;font-weight:700}.ko{color:#22c55e;font-weight:600}
+.pill{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block}
+.pg2{background:#dcfce7;color:#166534}.pr2{background:#fee2e2;color:#991b1b}.py2{background:#fef9c3;color:#92400e}.pb2{background:#dbeafe;color:#1d4ed8}
+.empty{text-align:center;padding:44px;color:#9ca3af}
+/* Alerts */
+.als{margin-bottom:16px}
+.al{padding:11px 14px;border-radius:9px;margin-bottom:7px;display:flex;align-items:flex-start;gap:9px;font-size:13px}
+.ald{background:#fee2e2;border:1px solid #fecaca;color:#991b1b}
+.alw{background:#fef9c3;border:1px solid #fde68a;color:#92400e}
+/* Sync bar */
+.synbar{background:#f0fdf9;border:1px solid #ccfbf1;border-radius:10px;padding:10px 15px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#0d5f58}
+/* Chart */
+.ca{padding:16px 20px 20px}
+.cb{display:flex;align-items:flex-end;gap:10px;height:140px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;background:linear-gradient(to top,#0d5f58,#14b8a6);border-radius:6px 6px 0 0;min-height:4px}
+.bl{font-size:10px;color:#6b7280}.bv{font-size:11px;font-weight:700;color:#0f766e}
+.cl{border-top:2px dashed #e5e7eb;margin:0 4px}
+/* Modal */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center}
+.mo.on{display:flex}
+.md{background:#fff;border-radius:16px;padding:26px;width:480px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:92vh;overflow-y:auto}
+.md h3{font-size:16px;color:#0d5f58;margin-bottom:16px}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px}
+.fg input{width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-family:inherit;outline:none;direction:ltr;text-align:left}
+.fg input:focus{border-color:#14b8a6}
+.fg small{color:#9ca3af;font-size:11px;margin-top:3px;display:block}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.err{color:#dc2626;font-size:12px;padding:7px 10px;background:#fee2e2;border-radius:7px;display:none;margin-bottom:10px}
+/* Loading */
+.lo{display:none;position:fixed;inset:0;background:rgba(255,255,255,.9);z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.lo.on{display:flex}
+.sp{width:40px;height:40px;border:3px solid #ccfbf1;border-top-color:#0f766e;border-radius:50%;animation:spin .7s linear infinite}
+.lt{font-size:14px;color:#0d5f58;font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Guide */
+.ns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nc{background:#f8fffe;border:1.5px solid #ccfbf1;border-radius:10px;padding:14px}
+.nn{width:28px;height:28px;background:#0f766e;color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;margin-bottom:8px}
+.nc h4{font-size:13px;font-weight:700;color:#0d5f58;margin-bottom:5px}
+.nc p,.nc li{font-size:12px;color:#4b5563;line-height:1.7}
+.nc ul{padding-right:14px}
+.pt{width:100%;border-collapse:collapse;margin-top:7px}
+.pt th,.pt td{padding:5px 8px;font-size:11px;text-align:right;border:1px solid #ccfbf1}
+.pt th{background:#f0fdf9;font-weight:700;color:#0d5f58}
+@media(max-width:800px){.sg{grid-template-columns:1fr 1fr}.ns{grid-template-columns:1fr}.pn button span{display:none}}
+@media(max-width:500px){.sg{grid-template-columns:1fr 1fr}.pm{padding:12px 10px}}
+</style>
+
+<div id="pharm-app">
+
+<div class="lo" id="p-lo"><div class="sp"></div><div class="lt" id="p-lt">Chargement...</div></div>
+
+<div class="ph">
+  <div class="pl">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="rgba(255,255,255,0.2)"/><path d="M7 14h14M14 7v14" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="14" r="5.5" stroke="white" stroke-width="2"/></svg>
+    <span id="p-name">Pharmacie Nour</span>
+  </div>
+  <div class="pn">
+    <button id="nb0" class="on" onclick="P.page(0)">🏠 <span>Accueil</span></button>
+    <button id="nb1" onclick="P.page(1)">💊 <span>Stock</span></button>
+    <button id="nb2" onclick="P.page(2)">🧾 <span>Ventes</span></button>
+    <button id="nb3" onclick="P.page(3)">📋 <span>Guide</span></button>
+  </div>
+  <div class="ph-r">
+    <span id="p-clk"></span>
+    <button id="p-gsbtn" onclick="P.openCfg()">📊 Connecter</button>
+  </div>
+</div>
+
+<div class="pm">
+
+<!-- PAGE 0: ACCUEIL -->
+<div id="p0" class="pg on">
+  <div id="p-noconn" class="conn">
+    <div class="conn-ico">📊</div>
+    <h2>Connectez votre pharmacie à Google Sheets</h2>
+    <p>Base de données vide. Créez un Google Sheet, ajoutez vos médicaments, puis connectez-le ici.</p>
+    <ol class="steps">
+      <li data-n="1">Créez un Google Sheet avec vos données</li>
+      <li data-n="2">Rendez-le public : <code>Share → Anyone with link → Viewer</code></li>
+      <li data-n="3">Collez le lien dans les paramètres de connexion</li>
+    </ol>
+    <button class="btn bk" onclick="P.openCfg()" style="margin:0 auto;padding:10px 24px;font-size:14px;">📊 Connecter Google Sheets</button>
+    <p style="margin-top:10px;font-size:12px;color:#9ca3af;">Besoin d'aide ? <a href="#" onclick="P.page(3);return false;" style="color:#0f766e;">Voir le guide</a></p>
+  </div>
+  <div id="p-dash" style="display:none">
+    <div class="synbar">
+      <div>📊 <strong id="p-shname">-</strong></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="color:#6b7280">Sync : <span id="p-sync">-</span></span>
+        <button class="btn bk bs" onclick="P.sync()">🔄 Actualiser</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sc g"><div class="si">💊</div><div><div class="sv" id="p-stot">0</div><div class="sl">Total articles</div><span class="sba sbg">OK</span></div></div>
+      <div class="sc y"><div class="si">⚠️</div><div><div class="sv" id="p-sexp">0</div><div class="sl">Expire &lt; 90j</div><span class="sba sby">Alerte</span></div></div>
+      <div class="sc r"><div class="si">📉</div><div><div class="sv" id="p-slow">0</div><div class="sl">Stock faible</div><span class="sba sbr">Réappro.</span></div></div>
+      <div class="sc b"><div class="si">💰</div><div><div class="sv" id="p-ssal">0</div><div class="sl">Ventes aujourd'hui</div><span class="sba sbg">Actif</span></div></div>
+    </div>
+    <div class="als" id="p-alerts"></div>
+    <div class="card">
+      <div class="ch"><div class="ct">💊 Médicaments par date d'expiration</div></div>
+      <table><thead><tr><th>Médicament</th><th>Qté</th><th>Expiration</th><th>Statut</th></tr></thead>
+      <tbody id="p-dtb"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 1: STOCK -->
+<div id="p1" class="pg">
+  <div class="card">
+    <div class="ch">
+      <div class="ct">📦 Stock</div>
+      <div class="sb2">
+        <input type="text" id="p-srch" placeholder="Rechercher..." oninput="P.rInv()">
+        <button class="btn bk bs" onclick="P.sync()">🔄 Actualiser</button>
+      </div>
+    </div>
+    <div id="p-inve" class="empty" style="display:none">
+      <div style="font-size:40px;margin-bottom:8px">📦</div>
+      <div style="font-size:14px;font-weight:600">Base vide</div>
+      <div style="font-size:12px;margin-top:4px">Connectez Google Sheets d'abord</div>
+      <button class="btn bk" onclick="P.openCfg()" style="margin:12px auto 0">📊 Connecter</button>
+    </div>
+    <table id="p-invt" style="display:none">
+      <thead><tr><th>#</th><th>Médicament</th><th>Code</th><th>Catégorie</th><th>Qté</th><th>Prix</th><th>Expiration</th><th>Statut</th></tr></thead>
+      <tbody id="p-invb"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PAGE 2: VENTES -->
+<div id="p2" class="pg">
+  <div class="card" style="margin-bottom:18px">
+    <div class="ch"><div class="ct">📈 Ventes — 7 derniers jours</div></div>
+    <div class="ca"><div class="cb" id="p-chart"></div><div class="cl"></div></div>
+  </div>
+  <div class="card">
+    <div class="ch">
+      <div class="ct">🧾 Journal des ventes</div>
+      <button class="btn bk bs" onclick="P.sync()">🔄 Actualiser</button>
+    </div>
+    <div id="p-sale" class="empty" style="display:none">
+      <div style="font-size:40px;margin-bottom:8px">🧾</div>
+      <div style="font-size:14px;font-weight:600">Aucune vente</div>
+      <div style="font-size:12px;margin-top:4px">Ajoutez une feuille de ventes dans Sheets</div>
+    </div>
+    <table id="p-salt" style="display:none">
+      <thead><tr><th>#</th><th>Médicament</th><th>Qté</th><th>Total (MAD)</th><th>Date</th><th>Employé</th></tr></thead>
+      <tbody id="p-salb"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PAGE 3: GUIDE -->
+<div id="p3" class="pg">
+  <div class="card">
+    <div class="ch"><div class="ct">📋 Guide de configuration</div></div>
+    <div style="padding:20px">
+      <div class="ns">
+        <div class="nc"><div class="nn">1</div><h4>Feuille de stock (Sheet1)</h4><p>Colonnes en ligne 1 :</p><table class="pt"><thead><tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><td>nom</td><td>code</td><td>nbre</td><td>Seuil d'alerte</td><td>Date de validité</td><td>Notes</td></tr></tbody></table><p style="margin-top:6px">Date : <code>DD/MM/YYYY</code> ou <code>YYYY-MM-DD</code></p></div>
+        <div class="nc"><div class="nn">2</div><h4>Feuille de ventes (optionnel)</h4><p>Colonnes :</p><table class="pt"><thead><tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>DrugName</td><td>Quantity</td><td>Total</td><td>SaleDate</td><td>Employee</td></tr></tbody></table></div>
+        <div class="nc"><div class="nn">3</div><h4>Rendre public</h4><ul><li>Cliquez <strong>Share</strong></li><li>Change to <strong>Anyone with link</strong></li><li>Rôle : <strong>Viewer</strong></li><li>Copiez le lien</li></ul></div>
+        <div class="nc"><div class="nn">4</div><h4>Connecter ici</h4><ul><li>Cliquez <strong>📊 Connecter</strong></li><li>Collez le lien</li><li>Ajoutez le nom de la feuille si différent de <code>Sheet1</code></li><li>Cliquez <strong>Connecter et importer</strong></li></ul></div>
+        <div class="nc"><div class="nn">5</div><h4>Votre feuille actuelle est compatible ✅</h4><p>Le système reconnaît automatiquement vos colonnes :</p><ul><li><code>nom</code> → Médicament</li><li><code>nbre</code> → Quantité</li><li><code>Date de validité</code> → Expiration</li><li><code>Seuil d'alerte</code> → Seuil min.</li><li><code>Notes</code> → Catégorie</li></ul></div>
+        <div class="nc"><div class="nn">6</div><h4>Mise à jour</h4><ul><li>Modifiez dans Sheets → cliquez <strong>🔄 Actualiser</strong></li><li>Config sauvegardée dans le navigateur</li><li>Fonctionne sur mobile et PC</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- pm -->
+
+<!-- MODAL CONFIG -->
+<div class="mo" id="p-mo">
+  <div class="md">
+    <h3>📊 Connecter Google Sheets</h3>
+    <div class="fg">
+      <label>Lien Google Sheet *</label>
+      <input type="text" id="p-url" placeholder="https://docs.google.com/spreadsheets/d/...">
+      <small>Le tableau doit être public (Anyone with link – Viewer)</small>
+    </div>
+    <div class="fr">
+      <div class="fg">
+        <label>Feuille stock</label>
+        <input type="text" id="p-sh1" placeholder="Sheet1">
+      </div>
+      <div class="fg">
+        <label>Feuille ventes</label>
+        <input type="text" id="p-sh2" placeholder="Sheet2 (optionnel)">
+      </div>
+    </div>
+    <div class="fg">
+      <label>Nom de la pharmacie</label>
+      <input type="text" id="p-nm" placeholder="Pharmacie Nour">
+    </div>
+    <div class="err" id="p-err"></div>
+    <div class="ma">
+      <button class="btn bd" onclick="P.closeCfg()">Annuler</button>
+      <button class="btn bg3" onclick="P.disco()">Déconnecter</button>
+      <button class="btn bk" onclick="P.connect()">📊 Connecter et importer</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- pharm-app -->
+
+<script>
+var P = (function() {
+  var inv=[], sal=[], cfg=null;
+
+  // ---- UTILS ----
+  function dExp(s){ var t=new Date();t.setHours(0,0,0,0);return Math.floor((new Date(s)-t)/86400000); }
+  function ec(d){ return d<0?'ed':d<30?'ed':d<90?'ew':'eo'; }
+  function el(d){ return d<0?'Périmé ('+Math.abs(d)+'j)':d+'j'+(d<30?' ⚠️':''); }
+  function kc(x){ return x.qty<=x.minStock?'kl':'ko'; }
+  function pill(d,x){
+    if(x.qty<=x.minStock) return '<span class="pill pr2">Faible</span>';
+    if(d<0) return '<span class="pill pr2">Périmé</span>';
+    if(d<90) return '<span class="pill py2">Bientôt</span>';
+    return '<span class="pill pg2">OK</span>';
+  }
+  function fixDate(s){
+    if(!s) return '2099-01-01';
+    if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+    var m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if(m) return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
+    return s;
+  }
+  function toast(msg,err){
+    var t=document.createElement('div');
+    t.textContent=msg;
+    t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:'+(err?'#dc2626':'#0f766e')+';color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:90vw;text-align:center;font-family:Segoe UI,sans-serif';
+    document.body.appendChild(t);
+    setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); },3500);
+  }
+  function showL(m){ var e=document.getElementById('p-lt');if(e)e.textContent=m;var l=document.getElementById('p-lo');if(l)l.className='lo on'; }
+  function hideL(){ var l=document.getElementById('p-lo');if(l)l.className='lo'; }
+  function g(id){ return document.getElementById(id); }
+
+  // ---- CSV ----
+  function splitLine(line){
+    var cols=[],cur='',inQ=false;
+    for(var i=0;i<line.length;i++){
+      var c=line[i];
+      if(c==='"'){inQ=!inQ;}
+      else if(c===','&&!inQ){cols.push(cur.replace(/^"|"$/g,'').trim());cur='';}
+      else{cur+=c;}
+    }
+    cols.push(cur.replace(/^"|"$/g,'').trim());
+    return cols;
+  }
+  function parseCSV(text){
+    var lines=text.trim().split('\n');
+    if(lines.length<2) return [];
+    var hkeys=['nom','name','drug','nbre','qty','quantity','date','expir','prix','price','seuil','min','code','notes','categ','type','employe','employee','total','sale','validit','statut'];
+    var hIdx=0;
+    for(var i=0;i<Math.min(lines.length,10);i++){
+      var cols=splitLine(lines[i]).map(function(c){return c.toLowerCase();});
+      var m=0;
+      for(var ci=0;ci<cols.length;ci++){
+        for(var ki=0;ki<hkeys.length;ki++){
+          if(cols[ci].indexOf(hkeys[ki])>=0){m++;break;}
+        }
+      }
+      if(m>=2){hIdx=i;break;}
+    }
+    var headers=splitLine(lines[hIdx]).map(function(h){return h.trim();});
+    var result=[];
+    for(var j=hIdx+1;j<lines.length;j++){
+      var cols2=splitLine(lines[j]);
+      var obj={};
+      for(var hi=0;hi<headers.length;hi++){
+        obj[headers[hi]]=(cols2[hi]||'').replace(/^"|"$/g,'').trim();
+      }
+      var has=false;for(var k in obj){if(obj[k]){has=true;break;}}
+      if(has) result.push(obj);
+    }
+    return result;
+  }
+  function gf(row,keys){
+    for(var i=0;i<keys.length;i++){
+      if(row[keys[i]]!==undefined&&row[keys[i]]!=='') return row[keys[i]];
+      var kl=keys[i].toLowerCase();
+      for(var rk in row){
+        if(rk.toLowerCase().indexOf(kl)>=0&&row[rk]!=='') return row[rk];
+      }
+    }
+    return '';
+  }
+
+  // ---- SYNC ----
+  // Multiple URL strategies + CORS proxies fallback
+  var PROXIES = [
+    '',  // direct first
+    'https://corsproxy.io/?url=',
+    'https://api.allorigins.win/raw?url='
+  ];
+  function csvUrl(id,sheet,proxy){
+    var base='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(sheet||'Sheet1');
+    return proxy ? proxy+encodeURIComponent(base) : base;
+  }
+  function fetchWithFallback(id,sheet){
+    var attempts=PROXIES.slice();
+    function tryNext(){
+      if(!attempts.length) return Promise.reject(new Error('Impossible de récupérer les données. Vérifiez que le tableau est public (Anyone with link → Viewer).'));
+      var proxy=attempts.shift();
+      var url=csvUrl(id,sheet,proxy);
+      return fetch(url,{cache:'no-cache'})
+        .then(function(r){
+          if(!r.ok) throw new Error('HTTP '+r.status);
+          return r.text();
+        })
+        .then(function(t){
+          if(!t||t.trim().length<5) throw new Error('Réponse vide');
+          return t;
+        })
+        .catch(function(e){
+          return tryNext();
+        });
+    }
+    return tryNext();
+  }
+  function sync(){
+    if(!cfg) return;
+    showL('Importation depuis Google Sheets...');
+    fetchWithFallback(cfg.id,cfg.sh1)
+      .then(function(t){
+        var rows=parseCSV(t);
+        inv=rows.map(function(r,i){
+          var rawD=gf(r,['Date de validité','validité','ExpiryDate','Expiry','Date','Expiration','date']);
+          var rawN=gf(r,['Notes','note','remarque','Remarques']);
+          return {
+            id:i+1,
+            name: gf(r,['nom','Name','Nom','médicament','Drug'])||('Méd.'+(i+1)),
+            cat:  rawN||gf(r,['Category','Catégorie','type'])||'Autre',
+            qty:  parseFloat(gf(r,['nbre','Quantity','Qty','Stock','nombre']))||0,
+            price:parseFloat(gf(r,['Price','Prix','Recette','tarif']))||0,
+            exp:  fixDate(rawD),
+            minStock:parseFloat(gf(r,["Seuil d'alerte","seuil","MinStock","alerte"]))||10,
+            code: gf(r,['code','Code','ref'])||''
+          };
+        });
+        if(cfg.sh2){
+          return fetchWithFallback(cfg.id,cfg.sh2).catch(function(){return null;})
+            .then(function(t2){
+              if(t2&&t2.length>5){
+                sal=parseCSV(t2).map(function(r,i){
+                  return {
+                    id:i+1,
+                    drug: gf(r,['DrugName','Drug','Name','nom'])||'-',
+                    qty:  parseFloat(gf(r,['Quantity','Qty','nbre']))||0,
+                    total:parseFloat(gf(r,['Total','Recette','total']))||0,
+                    date: fixDate(gf(r,['SaleDate','Date','date'])),
+                    emp:  gf(r,['Employee','Employé','employe'])||'-'
+                  };
+                });
+              }
+            });
+        }
+      })
+      .then(function(){
+        var ls=g('p-sync');if(ls)ls.textContent=new Date().toLocaleTimeString('fr-FR');
+        rAll(); hideL();
+        toast('✅ Importé — '+inv.length+' médicament(s)');
+      })
+      .catch(function(e){ hideL(); toast('❌ '+e.message,true); });
+  }
+
+  // ---- UI ----
+  function setOn(){
+    var b=g('p-gsbtn');if(b){b.textContent='🟢 Connecté';b.className='on';}
+    var nc=g('p-noconn');if(nc)nc.style.display='none';
+    var dc=g('p-dash');if(dc)dc.style.display='block';
+    if(cfg&&cfg.name){
+      var sn=g('p-shname');if(sn)sn.textContent=cfg.name;
+      var pn=g('p-name');if(pn)pn.textContent=cfg.name;
+    }
+  }
+  function setOff(){
+    var b=g('p-gsbtn');if(b){b.textContent='📊 Connecter';b.className='';}
+    var nc=g('p-noconn');if(nc)nc.style.display='block';
+    var dc=g('p-dash');if(dc)dc.style.display='none';
+  }
+
+  // ---- STATS ----
+  function uStats(){
+    var e=g('p-stot');if(e)e.textContent=inv.length;
+    e=g('p-sexp');if(e)e.textContent=inv.filter(function(d){var x=dExp(d.exp);return x>=0&&x<90;}).length;
+    e=g('p-slow');if(e)e.textContent=inv.filter(function(d){return d.qty<=d.minStock;}).length;
+    var today=new Date().toISOString().slice(0,10);
+    e=g('p-ssal');if(e)e.textContent=sal.filter(function(s){return s.date===today;}).reduce(function(a,s){return a+s.total;},0).toLocaleString('fr-FR');
+  }
+
+  // ---- ALERTS ----
+  function rAlerts(){
+    var box=g('p-alerts');if(!box)return;
+    var h='';
+    inv.forEach(function(d){
+      var days=dExp(d.exp);
+      if(days<0) h+='<div class="al ald">🚨 <strong>'+d.name+'</strong> — expiré depuis '+Math.abs(days)+' jour(s).</div>';
+      else if(days<30) h+='<div class="al ald">⚠️ <strong>'+d.name+'</strong> — expire dans '+days+' jour(s).</div>';
+      else if(days<90) h+='<div class="al alw">🔔 <strong>'+d.name+'</strong> — expire dans '+days+' jour(s).</div>';
+      if(d.qty<=d.minStock) h+='<div class="al alw">📉 <strong>'+d.name+'</strong> — Stock faible : '+d.qty+' (seuil : '+d.minStock+').</div>';
+    });
+    box.innerHTML=h;
+  }
+
+  // ---- DASH TABLE ----
+  function rDash(){
+    var tb=g('p-dtb');if(!tb)return;
+    if(!inv.length){tb.innerHTML='<tr><td colspan="4" class="empty">Aucune donnée — connectez Google Sheets</td></tr>';return;}
+    var s=inv.slice().sort(function(a,b){return dExp(a.exp)-dExp(b.exp);}).slice(0,8);
+    tb.innerHTML=s.map(function(d){
+      var days=dExp(d.exp);
+      return '<tr><td><strong>'+d.name+'</strong></td><td class="'+kc(d)+'">'+d.qty+'</td><td class="'+ec(days)+'">'+d.exp+'<br><small>'+el(days)+'</small></td><td>'+pill(days,d)+'</td></tr>';
+    }).join('');
+  }
+
+  // ---- INV ----
+  function rInv(){
+    var q=(g('p-srch')?g('p-srch').value.toLowerCase():'');
+    var list=inv.filter(function(d){return d.name.toLowerCase().indexOf(q)>=0||d.cat.toLowerCase().indexOf(q)>=0;});
+    var tbl=g('p-invt'),emp=g('p-inve'),tb=g('p-invb');
+    if(!inv.length){if(tbl)tbl.style.display='none';if(emp)emp.style.display='block';return;}
+    if(tbl)tbl.style.display='table';if(emp)emp.style.display='none';if(!tb)return;
+    tb.innerHTML=list.map(function(d,i){
+      var days=dExp(d.exp);
+      return '<tr><td>'+(i+1)+'</td><td><strong>'+d.name+'</strong></td><td style="color:#6b7280">'+d.code+'</td><td><span class="pill pb2">'+d.cat+'</span></td><td class="'+kc(d)+'">'+d.qty+'</td><td>'+d.price+' MAD</td><td class="'+ec(days)+'">'+d.exp+'<br><small>'+el(days)+'</small></td><td>'+pill(days,d)+'</td></tr>';
+    }).join('');
+  }
+
+  // ---- SALES ----
+  function rSal(){
+    var tbl=g('p-salt'),emp=g('p-sale'),tb=g('p-salb');
+    if(!sal.length){if(tbl)tbl.style.display='none';if(emp)emp.style.display='block';return;}
+    if(tbl)tbl.style.display='table';if(emp)emp.style.display='none';if(!tb)return;
+    tb.innerHTML=sal.slice().reverse().map(function(s,i){
+      return '<tr><td>'+(i+1)+'</td><td><strong>'+s.drug+'</strong></td><td>'+s.qty+'</td><td class="ko">'+s.total+' MAD</td><td>'+s.date+'</td><td>'+s.emp+'</td></tr>';
+    }).join('');
+  }
+  function rChart(){
+    var days=[];
+    for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
+    var lbls=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+    var vals=days.map(function(day){return sal.filter(function(s){return s.date===day;}).reduce(function(a,s){return a+s.total;},0);});
+    var max=Math.max.apply(null,vals.concat([1]));
+    var el2=g('p-chart');if(!el2)return;
+    el2.innerHTML=vals.map(function(v,i){return '<div class="bc"><div class="bv">'+(v||'')+'</div><div class="bar" style="height:'+Math.max(v/max*130,4)+'px"></div><div class="bl">'+lbls[new Date(days[i]).getDay()]+'</div></div>';}).join('');
+  }
+  function rAll(){ if(cfg){uStats();rAlerts();rDash();} rInv();rSal(); }
+
+  // ---- PUBLIC API ----
+  return {
+    page: function(n){
+      for(var i=0;i<4;i++){
+        var pg=g('p'+i),nb=g('nb'+i);
+        if(pg) pg.className=i===n?'pg on':'pg';
+        if(nb) nb.className=i===n?'on':'';
+      }
+      if(n===2) rChart();
+    },
+    openCfg: function(){
+      if(cfg){
+        var u=g('p-url');if(u)u.value=cfg.url||'';
+        var s1=g('p-sh1');if(s1)s1.value=cfg.sh1||'';
+        var s2=g('p-sh2');if(s2)s2.value=cfg.sh2||'';
+        var nm=g('p-nm');if(nm)nm.value=cfg.name||'';
+      }
+      var mo=g('p-mo');if(mo)mo.className='mo on';
+    },
+    closeCfg: function(){ var mo=g('p-mo');if(mo)mo.className='mo'; },
+    disco: function(){
+      try{localStorage.removeItem('pharma-cfg');}catch(e){}
+      cfg=null;inv=[];sal=[];
+      setOff(); this.closeCfg(); rAll();
+    },
+    connect: function(){
+      var url=(g('p-url')||{}).value||'';
+      var sh1=(g('p-sh1')||{}).value||'Sheet1';
+      var sh2=(g('p-sh2')||{}).value||'';
+      var nm=(g('p-nm')||{}).value||'Pharmacie Nour';
+      var err=g('p-err');if(err)err.style.display='none';
+      var m=url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+      if(!m){if(err){err.textContent='Lien invalide. Collez le lien complet Google Sheets.';err.style.display='block';}return;}
+      cfg={id:m[1],url:url,sh1:sh1||'Sheet1',sh2:sh2,name:nm};
+      try{localStorage.setItem('pharma-cfg',JSON.stringify(cfg));}catch(e){}
+      this.closeCfg(); setOn(); sync();
+    },
+    sync: sync,
+    rInv: rInv,
+    init: function(){
+      // Clock
+      var tick=function(){var e=g('p-clk');if(e)e.textContent=new Date().toLocaleTimeString('fr-FR');};
+      tick(); setInterval(tick,1000);
+      // Close modal on overlay click
+      var mo=g('p-mo');
+      if(mo) mo.onclick=function(e){if(e.target===mo)P.closeCfg();};
+      // Load saved config
+      try{
+        var s=localStorage.getItem('pharma-cfg');
+        if(s){cfg=JSON.parse(s);setOn();sync();}
+      }catch(e){}
+      rAll();
+    }
+  };
+})();
+
+// Start
+window.onload ? (function(){var old=window.onload;window.onload=function(){if(old)old();P.init();}})() : (window.onload=function(){P.init();});
+setTimeout(function(){ if(typeof P!=='undefined') P.init(); }, 200);
+</script>
+
+</body>
+</html>
